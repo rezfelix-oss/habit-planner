@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Habit planner</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#27489c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Habits">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap">
+<style>
+:root{--paper:#f4f6f3;--desk:#d9ddd8;--grid:#cdd7d2;--ink:#1c2430;--soft:#667380;--pen:#27489c;--today:rgba(39,72,156,.13);--hh:120px;--line:color-mix(in srgb,var(--ink) 35%,transparent);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#1c2125;--desk:#101315;--grid:#2d383d;--ink:#e6eaee;--soft:#8d99a3;--pen:#8fb0ff;--today:rgba(143,176,255,.16)}}
+:root[data-theme="dark"]{--paper:#1c2125;--desk:#101315;--grid:#2d383d;--ink:#e6eaee;--soft:#8d99a3;--pen:#8fb0ff;--today:rgba(143,176,255,.16)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;min-height:100%;background:var(--desk);color:var(--ink);font:16px/1.4 "Patrick Hand","Segoe Print","Bradley Hand",system-ui,sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--pen);outline-offset:-2px}
+.wrap{max-width:1180px;margin:0 auto;padding:12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px}
+.bar .grp{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.btn{background:var(--paper);border:1px solid var(--grid);border-radius:6px;padding:7px 12px;min-height:36px}
+.btn:hover{border-color:var(--pen)}
+.btn.sq{width:36px;padding:0;font-size:18px}
+#mlabel{min-width:140px;text-align:center;font-weight:600}
+#sync{color:var(--soft);font-size:13px}
+.tabs{display:none;gap:6px;margin-bottom:10px;font-family:system-ui,sans-serif}
+.tabs .btn[aria-selected="true"]{background:var(--pen);color:var(--paper);border-color:var(--pen)}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);box-shadow:0 2px 14px rgba(0,0,0,.25);border-radius:6px;overflow:hidden}
+.page{background:var(--paper);min-width:0}
+.page.left{border-right:2px solid var(--desk)}
+#title{height:90px;margin:0;padding:34px 16px 0;font-size:30px;font-weight:400;line-height:1}
+#title span{border-bottom:2px solid var(--ink);padding:0 6px 2px 0}
+.sub{height:30px;padding:6px 16px 0;color:var(--soft);font-size:17px;text-decoration:underline;text-underline-offset:4px}
+.r{height:30px;display:flex;align-items:center}
+.r.td{background:var(--today)}
+.r b{font-weight:400;width:34px;flex:none;text-align:right;padding-right:8px;color:var(--soft);font-size:15px}
+.r b i{font-style:normal;font-size:11px;margin-left:2px;opacity:.8}
+.mi,.wi{height:30px;border:0;background:transparent;min-width:0;padding:0 6px}
+.mi{flex:1}
+.tracker{display:flex;overflow-x:auto;padding:0 8px 0 0}
+.grid{flex:none}
+.g{display:grid;grid-template-columns:var(--cols);align-items:stretch}
+.g b{display:flex;align-items:center;justify-content:flex-end;width:auto}
+.hd{height:var(--hh);align-items:end;border-bottom:2px solid var(--ink)}
+.vh{writing-mode:vertical-rl;transform:rotate(180deg);height:calc(var(--hh) - 6px);overflow:hidden;white-space:nowrap;font-size:15px;text-align:start;justify-self:center;line-height:1.1}
+.wi{width:60px;text-align:center;border-right:1px solid var(--ink)}
+.g:not(.hd):not(.tot)>*{border-bottom:1px solid var(--line)}
+.c{border:0;border-right:1px solid var(--line);background:transparent;font-size:20px;line-height:1;padding:0;color:var(--ink)}
+.c:hover{background:var(--today)}
+.c.on::after{content:"\00d7"}
+.tot{border-top:2px solid var(--ink);color:var(--soft);font-size:14px}
+.tot span{text-align:center;align-self:center}
+.tot b{font-size:14px}
+.grid,.rate{border-left:2px solid var(--ink)}
+.rate{flex:none;width:110px;position:relative;margin-left:8px}
+.rate .hd{display:flex;flex-wrap:wrap;align-content:space-between;justify-content:space-between;padding:6px 4px 4px;color:var(--soft);font-size:13px}
+#rt{flex:0 0 100%;min-width:0;width:100%;height:32px;border:0;border-bottom:1px dashed var(--line);background:transparent;text-align:center;color:var(--ink);font-size:17px;padding:0 2px}
+.rr{padding:0}
+.rb{width:22px;height:30px;border:0;border-left:1px solid var(--line);border-bottom:1px solid var(--line);background:transparent;padding:0}
+.rb:hover{background:var(--today)}
+#ch{position:absolute;left:0;top:var(--hh);pointer-events:none}
+#rtot{justify-content:center;color:var(--soft);font-size:14px;border-top:2px solid var(--ink)}
+.foot{padding:8px 16px 14px;display:flex;gap:10px;align-items:center}
+.foot label{color:var(--soft);white-space:nowrap;font-size:16px}
+#note{flex:1;min-width:0;height:30px;border:0;border-bottom:1px solid var(--ink);background:transparent;padding:0 4px}
+.panel{display:none;background:var(--paper);border:1px solid var(--grid);border-radius:6px;padding:14px;margin-bottom:12px;font-family:system-ui,sans-serif;font-size:14px}
+.panel.open{display:block}
+.panel h2{font-size:15px;margin:0 0 8px}
+.he{display:flex;gap:6px;margin-bottom:6px}
+.he input,#hnew{flex:1;min-width:0;border:1px solid var(--grid);border-radius:6px;background:transparent;padding:7px 9px;min-height:36px}
+.he button{width:36px}
+#bk{width:100%;height:120px;border:1px solid var(--grid);border-radius:6px;background:transparent;padding:8px;font:12px/1.3 ui-monospace,Menlo,Consolas,monospace}
+.hint{color:var(--soft);margin:6px 0}
+#msg{margin-left:8px;color:var(--pen)}
+@media (max-width:979px){
+ .spread{grid-template-columns:minmax(0,1fr)}
+ .tabs{display:flex}
+ #app[data-tab="tracker"] .left,#app[data-tab="journal"] .right{display:none}
+ .page.left{border-right:0}
+ .wrap{padding:8px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-tab="tracker">
+ <div class="bar">
+  <div class="grp">
+   <button class="btn sq" id="prev" aria-label="Previous month">‹</button>
+   <span id="mlabel"></span>
+   <button class="btn sq" id="next" aria-label="Next month">›</button>
+   <button class="btn" id="today">Today</button>
+  </div>
+  <div class="grp">
+   <span id="sync">Saved on this device</span> <button class="btn" id="bhabits">Add or remove habits</button>
+   <button class="btn" id="bbackup">Backup</button>
+  </div>
+ </div>
+
+ <div class="panel" id="phabits">
+  <h2>Add or remove habits</h2>
+  <div id="hlist"></div>
+  <div class="he"><input id="hnew" maxlength="24" placeholder="New habit"><button class="btn" id="hadd" style="width:auto">Add habit</button></div>
+  <p class="hint">Changes apply to this month. Next months start with the same list. Removing a habit hides its column, so its past ticks aren’t shown.</p>
+ </div>
+
+ <div class="panel" id="pbackup">
+  <h2>Backup and restore</h2>
+  <p class="hint">Your planner is saved on this device only. Save a backup file, then choose Google Drive in the share sheet on your phone, or drag the file into Drive on a laptop. To restore, pick the file here.</p>
+  <textarea id="bk" spellcheck="false" aria-label="Backup data"></textarea>
+  <div style="margin-bottom:8px"><button class="btn" id="bfile">Save backup file</button> <button class="btn" id="brfile">Restore from file</button><input type="file" id="ffile" accept=".json,application/json" hidden></div>
+  <div style="margin-top:8px"><button class="btn" id="bcopy">Copy backup</button> <button class="btn" id="brestore">Restore from text</button><span id="msg" role="status"></span></div>
+ </div>
+
+ <div class="tabs" role="tablist">
+  <button class="btn" role="tab" data-tab="journal" aria-selected="false">Journal</button>
+  <button class="btn" role="tab" data-tab="tracker" aria-selected="true">Tracker</button>
+ </div>
+
+ <div class="spread">
+  <section class="page left" aria-label="Journal page">
+   <h1 id="title"></h1>
+   <div class="sub">Memorable moments</div>
+   <div id="moments"></div>
+   <div class="foot"><label for="note">Month note</label><input id="note" maxlength="140"></div>
+  </section>
+  <section class="page right" aria-label="Tracker page">
+   <div class="tracker" id="tracker"></div>
+   <div class="foot"><span class="hint" style="margin:0">Tap a square to mark a habit. Tap a column on the right to rate the day, 1 low to 5 high.</span></div>
+  </section>
+ </div>
+</div>
+
+<script>
+const KEY='habit-planner-v1';
+const DEF=['Exercise','Stretching','Walk','Meditation','Read','Journal','No alcohol','Sauna'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const uid=()=>'h'+Math.random().toString(36).slice(2,8);
+let S={months:{}};
+try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(o&&o.months)S=o}}catch(e){}
+const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+function saveSettings(){S.habitNames=mo().habits.map(x=>x.name);saveLocal()}
+const save=()=>{if($('#phabits').classList.contains('open'))saveSettings();saveLocal()};
+function restorePush(){render();editor()}
+function subMonth(){}
+const now=new Date();let Y=now.getFullYear(),M=now.getMonth();
+const mkey=()=>Y+'-'+pad(M+1);
+const dim=()=>new Date(Y,M+1,0).getDate();
+function mo(){
+ const k=mkey();
+ if(!S.months[k]){
+  const prev=Object.keys(S.months).filter(x=>x<k).sort().pop();
+  const src=S.habitNames||(prev?S.months[prev].habits.map(h=>h.name):DEF);
+  S.months[k]={habits:src.map(n=>({id:uid(),name:n})),days:{},note:''};
+ }
+ return S.months[k];
+}
+function day(d){const m=mo();return m.days[d]||(m.days[d]={m:'',w:'',h:{},r:0})}
+
+function render(){
+ const m=mo(),n=dim(),H=m.habits;
+ const t=new Date(),td=(t.getFullYear()===Y&&t.getMonth()===M)?t.getDate():0;
+ const label=new Date(Y,M,1).toLocaleDateString(undefined,{month:'long',year:'numeric'});
+ $('#mlabel').textContent=label;
+ $('#title').innerHTML='<span>'+esc(label)+'</span>';
+ $('#note').value=m.note||'';
+ let L='',G='',R='';
+ for(let d=1;d<=n;d++){
+  const dd=m.days[d]||{},c=d===td?' td':'';
+  const wd=new Date(Y,M,d).toLocaleDateString(undefined,{weekday:'narrow'});
+  L+='<div class="r'+c+'"><b>'+d+'</b><input class="mi" data-d="'+d+'" value="'+esc(dd.m)+'" aria-label="Memorable moment for day '+d+'"></div>';
+  G+='<div class="r g'+c+'"><b>'+d+'<i>'+wd+'</i></b><input class="wi" inputmode="decimal" data-d="'+d+'" value="'+esc(dd.w)+'" aria-label="Weight on day '+d+'">'
+   +H.map(h=>{const on=dd.h&&dd.h[h.id];return '<button class="c'+(on?' on':'')+'" data-d="'+d+'" data-h="'+h.id+'" aria-pressed="'+(on?'true':'false')+'" aria-label="'+esc(h.name)+', day '+d+'"></button>'}).join('')+'</div>';
+  R+='<div class="r rr'+c+'">'+[1,2,3,4,5].map(v=>'<button class="rb" data-d="'+d+'" data-v="'+v+'" aria-label="Rate day '+d+' as '+v+'"></button>').join('')+'</div>';
+ }
+ $('#moments').innerHTML=L;
+ const cols='50px 60px repeat('+H.length+',32px)';
+ $('#tracker').innerHTML=
+  '<div class="grid" style="--cols:'+cols+'"><div class="r g hd"><b></b><span class="vh">Weight (kg)</span>'+H.map(h=>'<span class="vh">'+esc(h.name)+'</span>').join('')+'</div>'+G+'<div class="r g tot" id="tot"></div></div>'
+  +'<div class="rate"><div class="r hd"><input id="rt" maxlength="14" value="'+esc(S.rtitle||'Daily score')+'" aria-label="Title of the daily score column"><span>low</span><span>high</span></div>'+R+'<div class="r" id="rtot"></div>'
+  +'<svg id="ch" width="110" height="'+n*30+'" viewBox="0 0 110 '+n*30+'" aria-hidden="true"></svg></div>';
+ paint();
+}
+
+function paint(){
+ const m=mo(),n=dim(),H=m.habits;
+ const cnt={};H.forEach(h=>cnt[h.id]=0);
+ const ws=[],rs=[],pts=[];
+ for(let d=1;d<=n;d++){
+  const dd=m.days[d];if(!dd)continue;
+  H.forEach(h=>{if(dd.h&&dd.h[h.id])cnt[h.id]++});
+  const w=parseFloat(String(dd.w).replace(',','.'));if(!isNaN(w))ws.push(w);
+  if(dd.r){rs.push(dd.r);pts.push([(dd.r-.5)*22,(d-.5)*30])}
+ }
+ const avg=a=>(a.reduce((x,y)=>x+y,0)/a.length).toFixed(1);
+ $('#tot').innerHTML='<b>Total</b><span>'+(ws.length?'avg '+avg(ws):'')+'</span>'+H.map(h=>'<span>'+(cnt[h.id]||'')+'</span>').join('');
+ $('#rtot').textContent=rs.length?'avg '+avg(rs):'';
+ $('#ch').innerHTML=(pts.length>1?'<polyline points="'+pts.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="var(--pen)" stroke-width="1.6" stroke-linejoin="round"/>':'')
+  +pts.map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3.2" fill="var(--pen)"/>').join('');
+}
+
+$('#app').addEventListener('input',e=>{
+ const t=e.target,d=t.dataset.d;
+ if(t.classList.contains('mi')){day(d).m=t.value;save()}
+ else if(t.classList.contains('wi')){day(d).w=t.value.trim();save();paint()}
+ else if(t.id==='note'){mo().note=t.value;save()}
+ else if(t.id==='rt'){S.rtitle=t.value;saveSettings()}
+});
+$('#app').addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;
+ const d=t.dataset.d;
+ if(t.classList.contains('c')){
+  const dd=day(d);dd.h[t.dataset.h]=dd.h[t.dataset.h]?0:1;
+  t.classList.toggle('on',!!dd.h[t.dataset.h]);t.setAttribute('aria-pressed',dd.h[t.dataset.h]?'true':'false');save();paint();
+ }else if(t.classList.contains('rb')){
+  const dd=day(d),v=+t.dataset.v;dd.r=dd.r===v?0:v;save();paint();
+ }else if(t.dataset.tab){
+  $('#app').dataset.tab=t.dataset.tab;
+  document.querySelectorAll('.tabs .btn').forEach(b=>b.setAttribute('aria-selected',b===t?'true':'false'));
+ }
+});
+const go=k=>{M+=k;if(M<0){M=11;Y--}if(M>11){M=0;Y++}render();editor();subMonth()};
+$('#prev').onclick=()=>go(-1);
+$('#next').onclick=()=>go(1);
+$('#today').onclick=()=>{const t=new Date();Y=t.getFullYear();M=t.getMonth();render();editor();subMonth()};
+
+function toggle(id){
+ ['phabits','pbackup'].forEach(p=>{if(p!==id)$('#'+p).classList.remove('open')});
+ $('#'+id).classList.toggle('open');
+}
+function editor(){
+ $('#hlist').innerHTML=mo().habits.map((h,i)=>'<div class="he"><input data-i="'+i+'" value="'+esc(h.name)+'" maxlength="24" aria-label="Habit name"><button class="btn" data-up="'+i+'" aria-label="Move up">↑</button><button class="btn" data-del="'+i+'" aria-label="Remove habit">✕</button></div>').join('');
+}
+$('#bhabits').onclick=()=>{editor();toggle('phabits')};
+$('#hlist').addEventListener('change',e=>{
+ if(e.target.dataset.i==null)return;
+ const v=e.target.value.trim();if(!v){editor();return}
+ mo().habits[+e.target.dataset.i].name=v;save();render();
+});
+$('#hlist').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const H=mo().habits;
+ if(b.dataset.del!=null)H.splice(+b.dataset.del,1);
+ else if(b.dataset.up!=null){const i=+b.dataset.up;if(i>0)[H[i-1],H[i]]=[H[i],H[i-1]]}
+ save();render();editor();
+});
+function addHabit(){
+ const v=$('#hnew').value.trim();if(!v)return;
+ mo().habits.push({id:uid(),name:v});$('#hnew').value='';save();render();editor();
+}
+$('#hadd').onclick=addHabit;
+$('#hnew').addEventListener('keydown',e=>{if(e.key==='Enter')addHabit()});
+
+let armed=false;
+function msg(t){$('#msg').textContent=t}
+$('#bbackup').onclick=()=>{$('#bk').value=JSON.stringify(S);armed=false;$('#brestore').textContent='Restore from text';msg('');toggle('pbackup')};
+$('#bcopy').onclick=()=>{
+ $('#bk').value=JSON.stringify(S);$('#bk').select();
+ let ok=false;try{ok=document.execCommand('copy')}catch(e){}
+ if(!ok&&navigator.clipboard){navigator.clipboard.writeText($('#bk').value).then(()=>msg('Copied.'),()=>msg('Select the text and copy it manually.'));return}
+ msg(ok?'Copied.':'Select the text and copy it manually.');
+};
+$('#brestore').onclick=()=>{
+ let o;try{o=JSON.parse($('#bk').value)}catch(e){}
+ if(!o||typeof o.months!=='object'){msg('That text is not a valid backup.');armed=false;return}
+ if(!armed){armed=true;$('#brestore').textContent='Replace my data';msg('This replaces everything in this browser. Choose again to confirm.');return}
+ S=o;saveLocal();armed=false;$('#brestore').textContent='Restore from text';msg('Restored.');restorePush();
+};
+$('#bfile').onclick=async()=>{
+ const name='habit-planner-backup-'+new Date().toISOString().slice(0,10)+'.json';
+ const file=new File([JSON.stringify(S)],name,{type:'application/json'});
+ try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Habit planner backup'});msg('Choose Drive in the share sheet to save it to Google.');return}}catch(e){if(e&&e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),1000);msg('Saved to your downloads. Upload it to Google Drive.');
+};
+$('#brfile').onclick=()=>$('#ffile').click();
+$('#ffile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{$('#bk').value=t;armed=false;$('#brestore').click()}).catch(()=>msg('Could not read that file.'));e.target.value=''};
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js').catch(()=>{});
+render();
+</script>
+</body>
+</html>
